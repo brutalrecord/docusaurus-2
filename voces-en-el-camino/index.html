@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Oraciones, versículos, reflexiones y canciones cristianas para acompañar cada día.">
+<title>Voces en el Camino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Instrument+Serif:ital@1&display=swap">
+<style>
+/* Layout: web de canal; barra fija, portada ilustrada (camino al amanecer), cifras en tarjetas, rejilla de vídeos, bloque de redes */
+:root {
+  --bg: #f4f2f8;
+  --surface: #ffffff;
+  --ink: #1b1636;
+  --muted: #625c7d;
+  --line: #e2ddee;
+  --night: #241a52;
+  --dawn: #f08a3c;
+  --rose: #e2557a;
+  --gold: #f6c453;
+  --font-head: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-verse: "Instrument Serif", Georgia, serif;
+  --shadow: 0 10px 30px -12px rgba(36, 26, 82, .25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #110d24; --surface: #1c1638; --ink: #f1eefa; --muted: #a9a2c6; --line: #2f2752;
+    --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #110d24; --surface: #1c1638; --ink: #f1eefa; --muted: #a9a2c6; --line: #2f2752;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.02rem; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+.wrap { max-width: 72rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.12; text-wrap: balance; margin: 0; }
+
+/* Barra */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--night); color: #fff; }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .7rem; }
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--font-head); font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.nav-links { display: flex; gap: 1.2rem; font-weight: 600; font-size: .92rem; }
+.nav-links a { text-decoration: none; opacity: .85; }
+.nav-links a:hover { opacity: 1; color: var(--gold); }
+@media (max-width: 640px) { .nav-links { display: none; } }
+.btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 999px; font-weight: 700; text-decoration: none; font-family: var(--font-head); font-size: .9rem; border: 0; cursor: pointer; }
+.btn-yt { background: #e62117; color: #fff; }
+.btn-yt:hover { background: #c41a12; }
+.btn-ghost { background: rgba(255,255,255,.14); color: #fff; }
+.btn-ghost:hover { background: rgba(255,255,255,.24); }
+.nav .btn { padding: .5rem .9rem; font-size: .82rem; }
+
+/* Portada ilustrada (colores propios en ambos temas) */
+.hero { position: relative; color: #fff; overflow: hidden; background: #2a1d5c; }
+.hero svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero .wrap { position: relative; padding-block: 4.5rem 9rem; display: grid; gap: 1.4rem; max-width: 72rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; width: fit-content; padding: .35rem .8rem; border-radius: 999px; background: rgba(255,255,255,.15); backdrop-filter: blur(4px); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(246,196,83,.3); }
+.hero h1 { font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 800; letter-spacing: -.03em; max-width: 12ch; text-shadow: 0 4px 30px rgba(20,10,60,.4); }
+.hero h1 span { background: linear-gradient(90deg, var(--gold), var(--dawn)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p.lede { font-size: 1.15rem; max-width: 40ch; margin: 0; opacity: .95; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+/* Versículo flotante */
+.verse-card { position: relative; z-index: 2; margin-top: -4.5rem; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 1.6rem 1.6rem 1.4rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.verse-icon { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, var(--gold), var(--dawn)); display: grid; place-items: center; }
+.verse-card blockquote { margin: 0; }
+.verse-card p { margin: 0; font-family: var(--font-verse); font-style: italic; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.25; }
+.verse-card cite { display: block; margin-top: .4rem; font-style: normal; font-weight: 700; font-size: .85rem; color: var(--dawn); }
+
+/* Cifras */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+@media (min-width: 820px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat { background: var(--surface); border-radius: 18px; padding: 1.2rem; display: grid; gap: .5rem; border: 1px solid var(--line); }
+.stat-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+.stat b { font-family: var(--font-head); font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat span { color: var(--muted); font-size: .9rem; font-weight: 600; }
+
+/* Secciones */
+section { padding-block: 4rem 0; }
+.sec-head { display: grid; gap: .4rem; margin-bottom: 1.6rem; max-width: 46rem; }
+.sec-head .kicker { color: var(--rose); font-weight: 800; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.sec-head h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -.02em; }
+.sec-head p { margin: 0; color: var(--muted); }
+
+.formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.format { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem; display: grid; gap: .6rem; align-content: start; transition: transform .2s, box-shadow .2s; }
+.format:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.format h3 { font-size: 1.08rem; }
+.format p { margin: 0; color: var(--muted); font-size: .95rem; }
+.f-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; }
+
+/* Vídeos */
+.videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.2rem; }
+.video { background: var(--surface); border-radius: 18px; overflow: hidden; text-decoration: none; border: 1px solid var(--line); display: grid; grid-template-rows: auto 1fr; transition: transform .2s, box-shadow .2s; }
+.video:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.thumb { position: relative; aspect-ratio: 16 / 9; max-width: 100%; display: grid; place-items: center; color: #fff; overflow: hidden; }
+.thumb .big { width: 34%; height: auto; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+.thumb .play { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.95); display: grid; place-items: center; transition: transform .2s; }
+.video:hover .play { transform: scale(1.12); }
+.thumb .tag { position: absolute; left: 12px; top: 12px; padding: .25rem .6rem; border-radius: 999px; background: rgba(0,0,0,.35); backdrop-filter: blur(4px); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.v-body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: .3rem; align-content: start; }
+.v-body h3 { font-size: 1rem; font-weight: 700; }
+.v-body span { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.t-abraham { background: linear-gradient(135deg, #c2571e, #f6a54b 60%, #f6c453); }
+.t-noche { background: linear-gradient(135deg, #1d1648, #4b3592 70%, #7a5ad0); }
+.t-verso { background: linear-gradient(135deg, #0f7a6e, #2bb6a0 70%, #9be3c9); }
+.t-musica { background: linear-gradient(135deg, #b8285a, #e2557a 60%, #f39bb2); }
+.t-reflex { background: linear-gradient(135deg, #2a5bc4, #4f8cf0 65%, #9cc3ff); }
+.more { margin-top: 1.4rem; text-align: center; }
+.btn-outline { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.btn-outline:hover { background: var(--ink); color: var(--bg); }
+
+/* Redes */
+.social-band { margin-top: 4.5rem; background: linear-gradient(135deg, #241a52, #5b2a86 55%, #c2416e); color: #fff; }
+.social-band .wrap { padding-block: 3.5rem; display: grid; gap: 1.6rem; }
+.social-band h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 800; }
+.social-band p { margin: 0; opacity: .9; max-width: 44ch; }
+.socials { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.social { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; border-radius: 18px; background: rgba(255,255,255,.12); text-decoration: none; transition: background .2s, transform .2s; min-width: 0; }
+a.social:hover { background: rgba(255,255,255,.22); transform: translateY(-2px); }
+.social .s-ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+.social b { display: block; font-family: var(--font-head); font-size: 1rem; }
+.social small { display: block; opacity: .85; font-size: .82rem; overflow-wrap: anywhere; }
+.social.pending { opacity: .6; border: 1px dashed rgba(255,255,255,.5); background: transparent; cursor: default; }
+
+footer { padding-block: 2rem 2.5rem; color: var(--muted); font-size: .88rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sun { animation: rise 2.4s cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: center; }
+  .rays { animation: glow 6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes rise { from { transform: translateY(40px); } to { transform: none; } }
+  @keyframes glow { from { opacity: .55; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+}
+
+/* Miniaturas reales */
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb .tag, .thumb .play { z-index: 1; }
+.thumb .tag { background: rgba(0,0,0,.55); color: #fff; }
+a.format { padding: 0; overflow: hidden; text-decoration: none; gap: 0; }
+.f-thumb { aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; }
+.f-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+a.format:hover .f-thumb img { transform: scale(1.05); }
+.f-body { position: relative; padding: 0 1.2rem 1.3rem; display: grid; gap: .5rem; }
+.f-body .f-ico { margin-top: -24px; border: 3px solid var(--surface); box-sizing: content-box; }
+
+/* Secciones Guingo y Consagra2 */
+.feature { margin-top: 4rem; padding: 2rem; border-radius: 26px; border: 1px solid var(--line); }
+.f-guingo { background: linear-gradient(160deg, rgba(79,140,240,.14), rgba(79,140,240,.02) 60%), var(--surface); }
+.f-consagra { background: linear-gradient(160deg, rgba(240,138,60,.16), rgba(226,85,122,.04) 60%), var(--surface); }
+.feature-head { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+.feature-head .sec-head { margin: 0; flex: 1 1 18rem; min-width: 0; }
+.monogram { width: 84px; height: 84px; flex: none; border-radius: 24px; display: grid; place-items: center; color: #fff; font-family: var(--font-head); font-weight: 800; font-size: 2.4rem; box-shadow: var(--shadow); }
+.monogram sup { font-size: 1rem; margin-left: 2px; }
+.f-guingo .monogram { background: linear-gradient(135deg, #2a5bc4, #4f8cf0 65%, #9cc3ff); }
+.f-consagra .monogram { background: linear-gradient(135deg, #c2571e, #f08a3c 55%, #e2557a); }
+@media (max-width: 520px) { .feature { padding: 1.2rem; border-radius: 20px; } .monogram { width: 64px; height: 64px; font-size: 1.8rem; border-radius: 18px; } }
+
+/* Shorts */
+.shorts-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.shorts-head .sec-head { flex: 1 1 20rem; min-width: 0; }
+.s-nav { display: flex; gap: .5rem; margin-bottom: 1.6rem; }
+.s-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.s-btn:hover { background: var(--ink); color: var(--bg); }
+.shorts { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .8rem; min-width: 0; scrollbar-width: thin; }
+.short { position: relative; flex: 0 0 clamp(10.5rem, 42vw, 13rem); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 18px; overflow: hidden; scroll-snap-align: start; text-decoration: none; color: #fff; background: var(--night); box-shadow: var(--shadow); }
+.short img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.short:hover img { transform: scale(1.05); }
+.short::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.85)); }
+.s-badge { position: absolute; z-index: 1; left: 10px; top: 10px; padding: .2rem .55rem; border-radius: 999px; background: #e62117; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.s-info { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; display: grid; gap: .2rem; }
+.s-info b { font-family: var(--font-head); font-size: .92rem; line-height: 1.25; }
+.s-info small { font-size: .76rem; opacity: .85; }
+
+/* Base */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+
+/* Reproductor */
+.player { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(10, 6, 28, .88); backdrop-filter: blur(6px); }
+.player-box { position: relative; width: min(100%, 960px); display: grid; gap: .8rem; }
+.player-box.vertical { width: min(100%, 380px, calc((100vh - 140px) * 9 / 16)); }
+.player-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.player-box.vertical .player-frame { aspect-ratio: 9 / 16; }
+.player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: #fff; }
+.player-bar h3 { font-size: 1rem; font-weight: 700; min-width: 0; }
+.player-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.player-close:hover { background: rgba(255,255,255,.3); }
+.player-link { color: #fff; opacity: .8; font-size: .85rem; }
+body.no-scroll { overflow: hidden; }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="#inicio">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f08a3c"/><circle cx="20" cy="22" r="8" fill="#f6c453"/><path d="M0 28 Q20 20 40 28 V40 H0Z" fill="#241a52"/><path d="M17 40 L19.4 27 H20.6 L23 40Z" fill="#f6c453"/></svg>
+      VocesEnElCaminoTV
+    </a>
+    <div class="nav-links"><a href="#secciones">Secciones</a><a href="#videos">Vídeos</a><a href="#shorts">Shorts</a><a href="#guingo">Guingo</a><a href="#consagra2">Consagra2</a><a href="#redes">Redes</a></div>
+    <a class="btn btn-yt" href="https://www.youtube.com/@VocesEnElCaminoTV?sub_confirmation=1" target="_blank" rel="noopener">Suscribirme</a>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1440"/><stop offset=".45" stop-color="#5b2a86"/><stop offset=".75" stop-color="#e2557a"/><stop offset="1" stop-color="#f6a54b"/></linearGradient>
+      <radialGradient id="sunglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+      <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
+    </defs>
+    <rect width="1200" height="600" fill="url(#sky)"/>
+    <g fill="#fff" opacity=".7"><circle cx="120" cy="70" r="1.6"/><circle cx="260" cy="130" r="1.2"/><circle cx="420" cy="50" r="1.8"/><circle cx="640" cy="90" r="1.2"/><circle cx="780" cy="40" r="1.5"/><circle cx="980" cy="110" r="1.8"/><circle cx="1110" cy="60" r="1.2"/><circle cx="340" cy="200" r="1"/><circle cx="1040" cy="190" r="1"/></g>
+    <circle class="rays" cx="860" cy="430" r="230" fill="url(#sunglow)"/>
+    <circle class="sun" cx="860" cy="430" r="78" fill="#ffd77a"/>
+    <path d="M0 430 C 180 380 320 400 480 420 S 820 390 1000 410 S 1150 400 1200 395 V600 H0Z" fill="#7a3a8c" opacity=".75"/>
+    <path d="M0 470 C 200 440 380 470 560 460 S 900 440 1200 470 V600 H0Z" fill="#4b2470"/>
+    <path d="M0 520 C 220 500 420 530 640 515 S 1000 500 1200 520 V600 H0Z" fill="#2a1650"/>
+    <path d="M560 600 C 640 560 700 520 800 490 C 830 482 850 478 860 476 C 845 482 820 492 800 502 C 740 532 700 565 680 600Z" fill="url(#road)" opacity=".95"/>
+    <g fill="#1b1036"><path d="M150 520 l18 -60 l18 60z"/><path d="M180 525 l14 -46 l14 46z"/><path d="M1040 515 l20 -70 l20 70z"/><path d="M1075 520 l14 -48 l14 48z"/></g>
+  </svg>
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Canal cristiano</span>
+    <h1>Voces en el <span>Camino</span></h1>
+    <p class="lede">Oraciones, versículos, reflexiones y canciones cristianas para acompañar cada día.</p>
+    <div class="hero-actions">
+      <a class="btn btn-yt" href="https://www.youtube.com/@VocesEnElCaminoTV" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Ver en YouTube</a>
+      <a class="btn btn-ghost" href="#redes">Sígueme en redes</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="verse-card">
+    <div class="verse-icon" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>
+    </div>
+    <blockquote>
+      <p>«Encomienda a Jehová tu camino, y confía en él; y él hará.»</p>
+      <cite>Salmo 37:5 · Versículo del día</cite>
+    </blockquote>
+  </div>
+
+  <div class="stats" aria-label="El canal en cifras">
+    <div class="stat"><div class="stat-ico" style="background:rgba(226,85,122,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2557a" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="#e2557a"/></svg></div><b>294</b><span>vídeos publicados</span></div>
+    <div class="stat"><div class="stat-ico" style="background:rgba(240,138,60,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f08a3c" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .8 3.2 2.6 3.6 5.2"/></svg></div><b>551</b><span>suscriptores</span></div>
+    <div class="stat"><div class="stat-ico" style="background:rgba(79,140,240,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f8cf0" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></div><b>94.324</b><span>visualizaciones</span></div>
+    <div class="stat"><div class="stat-ico" style="background:rgba(43,182,160,.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2bb6a0" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></div><b>2020</b><span>en YouTube desde el 18 de junio</span></div>
+  </div>
+
+  <section id="secciones">
+    <div class="sec-head">
+      <span class="kicker">Qué encontrarás</span>
+      <h2>Una palabra para cada momento del día</h2>
+      <p>El canal acompaña el día con la Palabra, la oración y la música.</p>
+    </div>
+    <div class="formats">
+      <a class="format" href="https://www.youtube.com/watch?v=VsuBsRsgcMk" target="_blank" rel="noopener"><div class="f-thumb"><img src="img/VsuBsRsgcMk.jpg" alt="" loading="lazy"></div><div class="f-body"><div class="f-ico t-noche"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></div><h3>Oración de la noche</h3><p>Una oración para cerrar el día, publicada con su fecha.</p></div></a>
+      <a class="format" href="https://www.youtube.com/watch?v=9ZrC6lGs4go" target="_blank" rel="noopener"><div class="f-thumb"><img src="img/9ZrC6lGs4go.jpg" alt="" loading="lazy"></div><div class="f-body"><div class="f-ico t-verso"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></div><h3>Versículo del día</h3><p>Un pasaje breve para meditar, como el Salmo 37:5.</p></div></a>
+      <a class="format" href="https://www.youtube.com/watch?v=52zdmcJi-dM" target="_blank" rel="noopener"><div class="f-thumb"><img src="img/52zdmcJi-dM.jpg" alt="" loading="lazy"></div><div class="f-body"><div class="f-ico t-abraham"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="6" r="2.5"/></svg></div><h3>Historias bíblicas</h3><p>Series por capítulos, como Abraham, Isaac y la prueba en el monte.</p></div></a>
+      <a class="format" href="https://www.youtube.com/watch?v=G1XBfTERdHc" target="_blank" rel="noopener"><div class="f-thumb"><img src="img/G1XBfTERdHc.jpg" alt="" loading="lazy"></div><div class="f-body"><div class="f-ico t-reflex"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg></div><h3>Reflexiones</h3><p>Mensajes sobre la familia, la ansiedad y la esperanza.</p></div></a>
+      <a class="format" href="https://www.youtube.com/watch?v=t3CxJ3PpRXY" target="_blank" rel="noopener"><div class="f-thumb"><img src="img/t3CxJ3PpRXY.jpg" alt="" loading="lazy"></div><div class="f-body"><div class="f-ico t-musica"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path d="M9 5l11-2v3L9 8z"/></svg></div><h3>Música</h3><p>Canciones propias: una balada para mamá y rap cristiano.</p></div></a>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="sec-head">
+      <span class="kicker">Para empezar</span>
+      <h2>Vídeos recientes</h2>
+    </div>
+    <div class="videos">
+      <a class="video" href="https://www.youtube.com/watch?v=52zdmcJi-dM" target="_blank" rel="noopener"><div class="thumb t-abraham"><span class="tag">Serie · Abraham</span><img src="img/52zdmcJi-dM.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#c2571e" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>¿Estarías dispuesto a sacrificar tu mayor milagro? La prueba de Abraham</h3><span>Parte 1</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=ZOmVZ_JPnyU" target="_blank" rel="noopener"><div class="thumb t-abraham"><span class="tag">Serie · Abraham</span><img src="img/ZOmVZ_JPnyU.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#c2571e" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>La orden que cambió el camino de Abraham y su hijo</h3><span>Parte 2</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=ou0wgue6Xp0" target="_blank" rel="noopener"><div class="thumb t-abraham"><span class="tag">Serie · Abraham</span><img src="img/ou0wgue6Xp0.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#c2571e" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Isaac lleva la leña, pero la respuesta de Abraham lo cambia todo</h3><span>Parte 3</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=9ZrC6lGs4go" target="_blank" rel="noopener"><div class="thumb t-verso"><span class="tag">Versículo del día</span><img src="img/9ZrC6lGs4go.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#0f7a6e" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Salmo 37:5</h3><span>Versículo para meditar</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=VsuBsRsgcMk" target="_blank" rel="noopener"><div class="thumb t-noche"><span class="tag">Oración de la noche</span><img src="img/VsuBsRsgcMk.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4b3592" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Oración de la noche · 20 de agosto</h3><span>Oración</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=t3CxJ3PpRXY" target="_blank" rel="noopener"><div class="thumb t-musica"><span class="tag">Música · Balada</span><img src="img/t3CxJ3PpRXY.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#b8285a" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Madre, tu amor no tiene final</h3><span>Canción para mamá</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=XTCfuugmetg" target="_blank" rel="noopener"><div class="thumb t-musica"><span class="tag">Música · Rap</span><img src="img/XTCfuugmetg.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#b8285a" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Dios te bendiga hoy: rap cristiano de cumpleaños</h3><span>Rap cristiano</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=G1XBfTERdHc" target="_blank" rel="noopener"><div class="thumb t-reflex"><span class="tag">Reflexión</span><img src="img/G1XBfTERdHc.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#2a5bc4" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>La familia es prioridad</h3><span>Reflexión</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=d3osb_7lr3E" target="_blank" rel="noopener"><div class="thumb t-reflex"><span class="tag">Reflexión</span><img src="img/d3osb_7lr3E.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#2a5bc4" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Entrega tu ansiedad</h3><span>Reflexión</span></div></a>
+    </div>
+    <div class="more"><a class="btn btn-outline" href="https://www.youtube.com/@VocesEnElCaminoTV/videos" target="_blank" rel="noopener">Ver los 294 vídeos</a></div>
+  </section>
+
+  <section id="shorts">
+    <div class="shorts-head">
+      <div class="sec-head">
+        <span class="kicker">Vídeos cortos</span>
+        <h2>Shorts</h2>
+        <p>Historias de David, Abraham e Isaac y oraciones del día en menos de un minuto.</p>
+      </div>
+      <div class="s-nav">
+        <button type="button" class="s-btn" id="shorts-prev" aria-label="Shorts anteriores">‹</button>
+        <button type="button" class="s-btn" id="shorts-next" aria-label="Más Shorts">›</button>
+      </div>
+    </div>
+    <div class="shorts" id="shorts-track" tabindex="0" aria-label="Shorts del canal">
+      <a class="short" href="https://www.youtube.com/shorts/sD_z4Vnand8" target="_blank" rel="noopener"><img src="img/s_sD_z4Vnand8.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>La fuerza que David ya conoce</b><small>152 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/r_pehyJw6E8" target="_blank" rel="noopener"><img src="img/s_r_pehyJw6E8.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>David no guarda silencio</b><small>256 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/97481z5iOL0" target="_blank" rel="noopener"><img src="img/s_97481z5iOL0.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Cuarenta días de miedo</b><small>276 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/qOc1XvkWSaE" target="_blank" rel="noopener"><img src="img/s_qOc1XvkWSaE.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>¿Quién se atreverá a responder?</b><small>1,1 mil visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/gxSqjejnoHY" target="_blank" rel="noopener"><img src="img/s_gxSqjejnoHY.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Antes de partir, Abraham le dio a Isaac algo que lo cambiaría todo</b><small>629 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/Npm1ACL34d4" target="_blank" rel="noopener"><img src="img/s_Npm1ACL34d4.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Oración de la mañana · 25 de noviembre</b></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/0Q8dwTjdgCI" target="_blank" rel="noopener"><img src="img/s_0Q8dwTjdgCI.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Oración de la noche · 24 de noviembre</b></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/dNGtIpKv-aQ" target="_blank" rel="noopener"><img src="img/s_dNGtIpKv-aQ.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Abraham e Isaac: la promesa que no terminó en el monte</b><small>340 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/XQSiF_gUGJw" target="_blank" rel="noopener"><img src="img/s_XQSiF_gUGJw.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>El nombre que cambió el final de Abraham e Isaac</b><small>218 visualizaciones</small></span></a>
+      <a class="short" href="https://www.youtube.com/shorts/mPOEOBvsFWs" target="_blank" rel="noopener"><img src="img/s_mPOEOBvsFWs.jpg" alt="" loading="lazy"><span class="s-badge">Short</span><span class="s-info"><b>Isaac lleva la leña, pero aún no sabe qué falta en el camino</b><small>1 mil visualizaciones</small></span></a>
+    </div>
+    <div class="more"><a class="btn btn-outline" href="https://www.youtube.com/@VocesEnElCaminoTV/shorts" target="_blank" rel="noopener">Ver todos los Shorts</a></div>
+  </section>
+
+  <section class="feature f-guingo" id="guingo">
+    <div class="feature-head">
+      <div class="monogram" aria-hidden="true">G</div>
+      <div class="sec-head">
+        <span class="kicker">Sección</span>
+        <h2>Guingo</h2>
+        <p>Reflexiones para la vida diaria: la familia, la ansiedad y la confianza en Dios.</p>
+      </div>
+    </div>
+    <div class="videos">
+      <a class="video" href="https://www.youtube.com/watch?v=G1XBfTERdHc" target="_blank" rel="noopener"><div class="thumb t-reflex"><span class="tag">Reflexión</span><img src="img/G1XBfTERdHc.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#2a5bc4" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>La familia es prioridad</h3><span>Reflexión</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=d3osb_7lr3E" target="_blank" rel="noopener"><div class="thumb t-reflex"><span class="tag">Reflexión</span><img src="img/d3osb_7lr3E.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#2a5bc4" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Entrega tu ansiedad</h3><span>25 de marzo</span></div></a>
+    </div>
+  </section>
+
+  <section class="feature f-consagra" id="consagra2">
+    <div class="feature-head">
+      <div class="monogram" aria-hidden="true">C<sup>2</sup></div>
+      <div class="sec-head">
+        <span class="kicker">Sección</span>
+        <h2>Consagra2</h2>
+        <p>Oraciones de la noche, versículos, historias bíblicas y música bajo el sello Consagra2.</p>
+      </div>
+    </div>
+    <div class="videos">
+      <a class="video" href="https://www.youtube.com/watch?v=FDHDEmhwWlo" target="_blank" rel="noopener"><div class="thumb t-noche"><span class="tag">Oración de la noche</span><img src="img/FDHDEmhwWlo.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4b3592" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Oración de la noche · 24 de septiembre</h3><span>Oración</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=__ca4gMhjdE" target="_blank" rel="noopener"><div class="thumb t-noche"><span class="tag">Oración de la noche</span><img src="img/__ca4gMhjdE.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4b3592" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Oración de la noche · 10 de septiembre</h3><span>Oración</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=CtQZq3HYu3A" target="_blank" rel="noopener"><div class="thumb t-noche"><span class="tag">Oración de la noche</span><img src="img/CtQZq3HYu3A.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4b3592" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Oración de la noche · 13 de agosto</h3><span>Oración</span></div></a>
+      <a class="video" href="https://www.youtube.com/watch?v=XTCfuugmetg" target="_blank" rel="noopener"><div class="thumb t-musica"><span class="tag">Música · Rap</span><img src="img/XTCfuugmetg.jpg" alt="" loading="lazy"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#b8285a" d="M8 5v14l11-7z"/></svg></span></div><div class="v-body"><h3>Dios te bendiga hoy: rap cristiano de cumpleaños</h3><span>Rap cristiano</span></div></a>
+    </div>
+  </section>
+</main>
+
+<section class="social-band" id="redes">
+  <div class="wrap">
+    <div>
+      <h2>Sígueme en redes</h2>
+      <p>Comparte el camino: encuentra cada oración, versículo y canción también en tus redes favoritas.</p>
+    </div>
+    <div class="socials">
+      <a class="social" href="https://www.youtube.com/@VocesEnElCaminoTV" target="_blank" rel="noopener">
+        <span class="s-ico" style="background:#e62117"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#e62117"/></svg></span>
+        <span><b>YouTube</b><small>@VocesEnElCaminoTV</small></span>
+      </a>
+      <a class="social" href="https://www.tiktok.com/@vocesenelcaminotv" target="_blank" rel="noopener">
+        <span class="s-ico" style="background:#111"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" stroke="#25f4ee" transform="translate(-1 -1)"/><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" stroke="#fe2c55" transform="translate(1 1)"/><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.6 2.4 4.3 5 4.5" stroke="#fff"/></svg></span>
+        <span><b>TikTok</b><small>@vocesenelcaminotv</small></span>
+      </a>
+      <a class="social" href="https://www.facebook.com/VocesEnElCaminoTV/" target="_blank" rel="noopener">
+        <span class="s-ico" style="background:#1877f2"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M13.5 22v-8h2.8l.4-3.2h-3.2V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8z"/></svg></span>
+        <span><b>Facebook</b><small>VocesEnElCaminoTV</small></span>
+      </a>
+      <a class="social" href="https://www.instagram.com/vocesenelcaminotv/" target="_blank" rel="noopener">
+        <span class="s-ico" style="background:linear-gradient(45deg,#f9a03f,#e1306c 50%,#833ab4)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg></span>
+        <span><b>Instagram</b><small>@vocesenelcaminotv</small></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© VocesEnElCaminoTV</span>
+    <span>Cifras del canal a 1 dic 2026</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var track = document.getElementById('shorts-track');
+  if (!track) return;
+  function step(dir) {
+    var card = track.querySelector('.short');
+    var w = card ? card.getBoundingClientRect().width + 16 : 220;
+    track.scrollBy({ left: dir * w * 2, behavior: 'smooth' });
+  }
+  document.getElementById('shorts-prev').addEventListener('click', function () { step(-1); });
+  document.getElementById('shorts-next').addEventListener('click', function () { step(1); });
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+})();
+</script>
+
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="player-title">
+  <div class="player-box" id="player-box">
+    <div class="player-bar">
+      <h3 id="player-title"></h3>
+      <button type="button" class="player-close" id="player-close" aria-label="Cerrar vídeo">×</button>
+    </div>
+    <div class="player-frame" id="player-frame"></div>
+    <a class="player-link" id="player-link" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var player = document.getElementById('player');
+  var box = document.getElementById('player-box');
+  var frame = document.getElementById('player-frame');
+  var titleEl = document.getElementById('player-title');
+  var linkEl = document.getElementById('player-link');
+  var lastFocus = null;
+  function idFrom(href) {
+    var m = href.match(/(?:watch\?v=|\/shorts\/)([\w-]{11})/);
+    return m ? m[1] : null;
+  }
+  function open(a) {
+    var id = idFrom(a.href);
+    if (!id) return false;
+    var vertical = a.classList.contains('short');
+    var t = a.querySelector('h3, b');
+    titleEl.textContent = t ? t.textContent : 'Voces en el Camino TV';
+    linkEl.href = a.href;
+    box.classList.toggle('vertical', vertical);
+    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1" title="' + titleEl.textContent.replace(/"/g, '&quot;') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    lastFocus = a;
+    player.hidden = false;
+    document.body.classList.add('no-scroll');
+    document.getElementById('player-close').focus();
+    return true;
+  }
+  function close() {
+    frame.innerHTML = '';
+    player.hidden = true;
+    document.body.classList.remove('no-scroll');
+    if (lastFocus) lastFocus.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a.video, a.short, a.format');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (open(a)) e.preventDefault();
+  });
+  document.getElementById('player-close').addEventListener('click', close);
+  player.addEventListener('click', function (e) { if (e.target === player) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !player.hidden) close(); });
+})();
+</script>
+</body>
+</html>

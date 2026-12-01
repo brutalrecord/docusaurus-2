@@ -632,6 +632,8 @@ function app(CATALOGO) {
     var seen = {}; c.subs = [];
     VIDEOS.concat(SHORTS).forEach(function (v) { if (v[2] === c.id && !seen[v[3]]) { seen[v[3]] = 1; c.subs.push(v[3]); } });
   });
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  function fecha(d) { var p = String(d).split('-'); return p.length === 3 ? (+p[2]) + ' ' + MESES[+p[1] - 1] + ' ' + p[0] : ''; }
   function thumbV(id) { return LOCAL[id] ? 'img/' + id + '.jpg' : 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
   function thumbS(id) { return LOCAL[id] ? 'img/s_' + id + '.jpg' : 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
 
@@ -648,7 +650,7 @@ function app(CATALOGO) {
     return '<div class="vcard"><a class="vlink" href="' + ytUrl(v[0]) + '" data-id="' + v[0] + '" data-title="' + esc(v[1]) + '">' +
       '<div class="th"><img src="' + thumbV(v[0]) + '" alt="" loading="lazy"><span class="badge">' + esc(v[5] || v[3]) + '</span>' +
       '<span class="play"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="rgba(0,0,0,.55)"/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg></span></div>' +
-      '<div class="vt"><h3>' + esc(v[1]) + '</h3><span class="meta">' + esc(catName[v[2]]) + (v[4] ? ' · ' + esc(progName[v[4]]) : '') + '</span></div></a>' +
+      '<div class="vt"><h3>' + esc(v[1]) + '</h3><span class="meta">' + esc(catName[v[2]]) + (v[4] ? ' · ' + esc(progName[v[4]]) : '') + (v[6] ? ' · ' + fecha(v[6]) : '') + '</span></div></a>' +
       MORE.replace('{id}', v[0]) + '</div>';
   }
   function scard(v) {

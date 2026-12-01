@@ -39,10 +39,10 @@ def api(recurso, **params):
 
 
 def lista(playlist_id):
-    """Devuelve [(id, título)] de una lista de reproducción, en orden (más nuevos primero)."""
+    """Devuelve [(id, título, fecha)] de una lista de reproducción, en orden (más nuevos primero)."""
     salida, token = [], None
     while True:
-        params = {"part": "snippet", "playlistId": playlist_id, "maxResults": 50}
+        params = {"part": "snippet,contentDetails", "playlistId": playlist_id, "maxResults": 50}
         if token:
             params["pageToken"] = token
         try:
@@ -55,7 +55,8 @@ def lista(playlist_id):
             sn = it["snippet"]
             vid = sn.get("resourceId", {}).get("videoId")
             if vid and sn.get("title") not in ("Private video", "Deleted video"):
-                salida.append((vid, sn["title"]))
+                fecha = (it.get("contentDetails", {}).get("videoPublishedAt") or sn.get("publishedAt") or "")[:10]
+                salida.append((vid, sn["title"], fecha))
         token = r.get("nextPageToken")
         if not token:
             return salida
@@ -89,20 +90,41 @@ REGLAS = [
     (r"\brap\b", "musica", "Rap cristiano"),
     (r"cancion|balada|alabanza|adoracion|himno|\bmusica\b|madre, tu amor", "musica", "Canciones"),
     (r"abraham|isaac", "historias", "Abraham e Isaac"),
-    (r"david|goliat|\bsaul\b", "historias", "David"),
+    (r"david|goliat|\bsaul\b|pastor contra|guerrero|gigante|atrevera a responder", "historias", "David"),
     (r"moises|faraon|egipto|mar rojo", "historias", "Moisés"),
     (r"\bjose\b", "historias", "José"),
     (r"daniel|leones", "historias", "Daniel"),
     (r"jesus|cristo|pedro|pablo|discipul|parabola|calvario|resurrec", "historias", "Jesús y los apóstoles"),
     (r"\bnoe\b|\barca\b|jonas|elias|sanson|\bruth\b|ester\b|gedeon|josue|\bjob\b", "historias", "Otras historias"),
     (r"familia|matrimonio|esposa|esposo|hijos", "reflexiones", "Familia"),
-    (r"ansiedad|miedo|preocupa|angustia|depresion|tristeza|soledad", "reflexiones", "Ansiedad"),
+    (r"ansiedad|miedo|preocupa|angustia|depresion|tristeza|en la mente", "reflexiones", "Ansiedad"),
+    (r"\bsolo\b|soledad|abandon|olvido de ti|conmigo|a tu lado", "reflexiones", "No estás solo"),
+    (r"paz|descans|calma|tranquil", "reflexiones", "Paz y descanso"),
+    (r"refugio|ayuda viene|socorro|pastor|clama|te escucha|proveera|ya vencio|contigo", "reflexiones", "Dios es tu refugio"),
+    (r"no te rindas|fuerza|batalla|cansad|valentia|levantate|sigue adelante|casi llegas|no te rompas|seguir", "reflexiones", "Ánimo y fuerza"),
+    (r"proposito|plan|obrando|trabajando|tu tiempo|proceso|todo cambiara|primero a dios|dios primero|para tu bien", "reflexiones", "El plan de Dios"),
     (r"\bfe\b|esperanza|confia|promesa|milagro", "fe", "Fe y esperanza"),
 ]
 
 
+NOMBRES = ["Dios", "Jesús", "Cristo", "Señor", "Espíritu Santo", "Biblia", "Abraham", "Isaac", "David", "Goliat", "Moisés", "Jehová"]
+
+
+def limpiar(nombre):
+    """Quita espacios dobles y pasa a minúsculas los títulos escritos todo en MAYÚSCULAS."""
+    nombre = re.sub(r"\s+", " ", nombre).strip()
+    letras = [c for c in nombre if c.isalpha()]
+    if letras and sum(c.isupper() for c in letras) / len(letras) > 0.6:
+        nombre = nombre.lower()
+        nombre = re.sub(r"^([^\w]*)(\w)", lambda m: m.group(1) + m.group(2).upper(), nombre)
+        nombre = re.sub(r"([.!?…]\s*[¡¿]?)(\w)", lambda m: m.group(1) + m.group(2).upper(), nombre)
+        for n in NOMBRES:
+            nombre = re.sub(r"\b" + n.lower() + r"\b", n, nombre)
+    return nombre
+
+
 def clasificar(titulo):
-    nombre = titulo.split("|")[0].strip() or titulo.strip()
+    nombre = limpiar(titulo.split("|")[0]) or titulo.strip()
     t = plano(titulo)
     programa = "consagra2" if re.search(r"consagra ?2", t) else ("guingo" if "guingo" in t else "")
     for patron, cat, tema in REGLAS:
@@ -122,12 +144,12 @@ def main():
     shorts = lista("UUSH" + base)   # Shorts
     if not videos:
         sys.exit("YouTube no devolvió videos; dejo el catálogo anterior.")
-    dur = duraciones([v for v, _ in videos])
+    dur = duraciones([v[0] for v in videos])
     cat = {"actualizado": time.strftime("%Y-%m-%d"), "videos": [], "shorts": []}
     for clave, items in (("videos", videos), ("shorts", shorts)):
-        for vid, titulo in items:
+        for vid, titulo, fecha in items:
             nombre, c, tema, prog = clasificar(titulo)
-            cat[clave].append([vid, nombre, c, tema, prog, dur.get(vid, "")])
+            cat[clave].append([vid, nombre, c, tema, prog, dur.get(vid, ""), fecha])
     texto = json.dumps(cat, ensure_ascii=False, separators=(",", ":"))
     for carpeta in CARPETAS:
         with open(os.path.join(RAIZ, carpeta, "catalogo.json"), "w", encoding="utf-8") as f:

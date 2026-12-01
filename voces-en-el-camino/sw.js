@@ -1,7 +1,7 @@
 // App instalable de Voces en el Camino TV.
 // Guarda la página y sus imágenes para que la app abra rápido y sin conexión.
 // Los vídeos siguen viniendo de YouTube, así que necesitan internet.
-var CACHE = 'voces-v1';
+var CACHE = 'voces-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './catalogo.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
@@ -32,8 +32,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // YouTube, fuentes, etc.: el navegador se encarga
-  // La otra web del repositorio no forma parte de esta app
-  if (url.pathname.indexOf('/luz-en-el-camino/') >= 0) return;
+  // Las otras webs del repositorio tienen su propia app
+  if (url.pathname.indexOf('/luz-en-el-camino/') >= 0 || url.pathname.indexOf('/voz-con-propositos/') >= 0) return;
   var isPage = req.mode === 'navigate' || /\.(html|json|webmanifest)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
   if (isPage) {
     // Primero internet (para ver lo último); si no hay conexión, la copia guardada

@@ -15,8 +15,23 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
-HANDLE = "@VocesEnElCaminoTV"
-CARPETAS = ["voces-en-el-camino", "luz-en-el-camino"]
+# Cada canal y las carpetas de web que usan su catálogo.
+# "quitar": texto de marca que se borra del título antes de clasificar (p. ej. el nombre del presentador).
+# "programas": [(patrón, id)] para agrupar videos en programas o series de ese canal.
+CANALES = [
+    {
+        "handle": "@VocesEnElCaminoTV",
+        "carpetas": ["voces-en-el-camino", "luz-en-el-camino"],
+        "quitar": r"voces en el camino( tv)?",
+        "programas": [(r"consagra ?2", "consagra2"), (r"guingo", "guingo")],
+    },
+    {
+        "handle": "@VozConPropositos",
+        "carpetas": ["voz-con-propositos"],
+        "quitar": r"jose alvarez|voz con propositos?",
+        "programas": [(r"\bcap\.? ?\d", "capitulos"), (r"\bjose\b|jacob|\bjuda\b|faraon", "jose")],
+    },
+]
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://www.googleapis.com/youtube/v3/"
 
@@ -85,17 +100,22 @@ def plano(t):
 REGLAS = [
     (r"oracion.*manana|manana.*oracion", "oraciones", "Oración de la mañana"),
     (r"oracion.*noche|noche.*oracion", "oraciones", "Oración de la noche"),
+    (r"sanidad|sanacion", "oraciones", "Oración por sanidad"),
     (r"oracion|\bora\b|orar|plegaria", "oraciones", "Otras oraciones"),
     (r"versiculo", "fe", "Versículo del día"),
     (r"\brap\b", "musica", "Rap cristiano"),
     (r"cancion|balada|alabanza|adoracion|himno|\bmusica\b|madre, tu amor", "musica", "Canciones"),
-    (r"abraham|isaac", "historias", "Abraham e Isaac"),
+    (r"bienvenid", "fe", "Presentación"),
+    (r"abraham|isaac|tres dias despues, el monte|provision estaba|falta para el sacrificio", "historias", "Abraham e Isaac"),
     (r"david|goliat|\bsaul\b|pastor contra|guerrero|gigante|atrevera a responder", "historias", "David"),
+    (r"\bjose\b|jacob|\bjuda\b|virrey", "historias", "José"),
     (r"moises|faraon|egipto|mar rojo", "historias", "Moisés"),
-    (r"\bjose\b", "historias", "José"),
+    (r"\beden\b|\badan\b|creacion|aliento divino", "historias", "La creación"),
     (r"daniel|leones", "historias", "Daniel"),
     (r"jesus|cristo|pedro|pablo|discipul|parabola|calvario|resurrec", "historias", "Jesús y los apóstoles"),
     (r"\bnoe\b|\barca\b|jonas|elias|sanson|\bruth\b|ester\b|gedeon|josue|\bjob\b", "historias", "Otras historias"),
+    (r"perdon", "reflexiones", "Perdón"),
+    (r"agradec|gratitud", "reflexiones", "Gratitud"),
     (r"familia|matrimonio|esposa|esposo|hijos", "reflexiones", "Familia"),
     (r"ansiedad|miedo|preocupa|angustia|depresion|tristeza|en la mente", "reflexiones", "Ansiedad"),
     (r"\bsolo\b|soledad|abandon|olvido de ti|conmigo|a tu lado", "reflexiones", "No estás solo"),
@@ -123,23 +143,24 @@ def limpiar(nombre):
     return nombre
 
 
-def clasificar(titulo):
-    nombre = limpiar(titulo.split("|")[0]) or titulo.strip()
+def clasificar(titulo, canal=None):
+    canal = canal or CANALES[0]
+    nombre = limpiar(re.split(r"\s[|–-]\s", titulo)[0] if canal is not CANALES[0] else titulo.split("|")[0]) or titulo.strip()
     t = plano(titulo)
-    programa = "consagra2" if re.search(r"consagra ?2", t) else ("guingo" if "guingo" in t else "")
+    programa = next((pid for patron, pid in canal["programas"] if re.search(patron, re.sub(canal["quitar"], " ", t))), "")
+    t = re.sub(canal["quitar"], " ", t)
     for patron, cat, tema in REGLAS:
         if re.search(patron, t):
             return nombre, cat, tema, programa
     return nombre, "reflexiones", "Reflexiones", programa
 
 
-def main():
-    if not os.environ.get("YOUTUBE_API_KEY"):
-        sys.exit("Falta YOUTUBE_API_KEY; dejo el catálogo anterior.")
-    canal = api("channels", part="id", forHandle=HANDLE).get("items", [])
-    if not canal:
-        sys.exit("No encontré el canal " + HANDLE)
-    base = canal[0]["id"][2:]  # UCxxxx -> xxxx
+def catalogo(canal):
+    encontrado = api("channels", part="id", forHandle=canal["handle"]).get("items", [])
+    if not encontrado:
+        sys.exit("No encontré el canal " + canal["handle"])
+    canal_id = encontrado[0]["id"]
+    base = canal_id[2:]  # UCxxxx -> xxxx
     videos = lista("UULF" + base)   # videos largos
     shorts = lista("UUSH" + base)   # Shorts
     if not videos:
@@ -148,13 +169,27 @@ def main():
     cat = {"actualizado": time.strftime("%Y-%m-%d"), "videos": [], "shorts": []}
     for clave, items in (("videos", videos), ("shorts", shorts)):
         for vid, titulo, fecha in items:
-            nombre, c, tema, prog = clasificar(titulo)
+            nombre, c, tema, prog = clasificar(titulo, canal)
             cat[clave].append([vid, nombre, c, tema, prog, dur.get(vid, ""), fecha])
     texto = json.dumps(cat, ensure_ascii=False, separators=(",", ":"))
-    for carpeta in CARPETAS:
+    for carpeta in canal["carpetas"]:
         with open(os.path.join(RAIZ, carpeta, "catalogo.json"), "w", encoding="utf-8") as f:
             f.write(texto)
-    print(f"Listo: {len(cat['videos'])} videos y {len(cat['shorts'])} Shorts.")
+    print(f"{canal['handle']}: {len(cat['videos'])} videos y {len(cat['shorts'])} Shorts.")
+
+
+def main():
+    if not os.environ.get("YOUTUBE_API_KEY"):
+        sys.exit("Falta YOUTUBE_API_KEY; dejo el catálogo anterior.")
+    errores = []
+    for canal in CANALES:
+        try:
+            catalogo(canal)
+        except SystemExit as e:  # un canal que falla no impide actualizar los demás
+            errores.append(f"{canal['handle']}: {e}")
+            print("Aviso:", errores[-1], file=sys.stderr)
+    if errores:
+        sys.exit("; ".join(errores))
 
 
 if __name__ == "__main__":

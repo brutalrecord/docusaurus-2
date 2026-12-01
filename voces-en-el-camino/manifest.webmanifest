@@ -1,0 +1,23 @@
+{
+  "name": "Voces en el Camino TV",
+  "short_name": "Voces TV",
+  "description": "Oraciones, historias bíblicas, reflexiones y música para acompañar tu vida de fe.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#170b35",
+  "theme_color": "#1c0f3d",
+  "categories": ["entertainment", "lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Shorts", "url": "./#shorts", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Vídeos", "url": "./#videos", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,10 +1,11 @@
-name: Publicar Voces en el Camino en GitHub Pages
+name: Publicar Voces en el Camino y Luz en el Camino en GitHub Pages
 
 on:
   push:
     branches: [master]
     paths:
       - "voces-en-el-camino/**"
+      - "luz-en-el-camino/**"
       - ".github/workflows/voces-en-el-camino-pages.yml"
   workflow_dispatch:
 
@@ -26,8 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Juntar las dos webs
+        run: |
+          mkdir _site
+          cp -r voces-en-el-camino/. _site/
+          cp -r luz-en-el-camino _site/luz-en-el-camino
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: voces-en-el-camino
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

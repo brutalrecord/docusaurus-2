@@ -159,6 +159,15 @@ main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) +
 .player-bar h3 { font-family: var(--font-body); font-size: .95rem; min-width: 0; }
 .player-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .player-link { color: #fff; opacity: .8; font-size: .85rem; }
+.player-ctrl { display: flex; align-items: center; justify-content: space-between; gap: .6rem; color: #fff; }
+.pc-btn { border: 0; background: rgba(255,255,255,.15); color: #fff; padding: .55rem 1rem; border-radius: 999px; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.pc-btn:hover { background: rgba(255,255,255,.28); }
+.pc-btn:disabled { opacity: .35; cursor: default; }
+.pc-pos { font-size: .85rem; opacity: .85; font-variant-numeric: tabular-nums; }
+.player-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: #fff; }
+.pc-auto { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.pc-auto input { width: 18px; height: 18px; accent-color: var(--rose); }
+.pc-up { margin: 0; color: #fff; opacity: .75; font-size: .82rem; min-height: 1.2em; }
 body.no-scroll { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { .view { animation: fade .25s ease both; } @keyframes fade { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } } }
 </style>
@@ -280,7 +289,16 @@ body.no-scroll { overflow: hidden; }
   <div class="player-box" id="player-box">
     <div class="player-bar"><h3 id="player-title"></h3><button type="button" class="player-close" id="player-close" aria-label="Cerrar vídeo">×</button></div>
     <div class="player-frame" id="player-frame"></div>
-    <a class="player-link" id="player-link" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+    <div class="player-ctrl">
+      <button type="button" class="pc-btn" id="player-prev" aria-label="Vídeo anterior">‹ Anterior</button>
+      <span class="pc-pos" id="player-pos"></span>
+      <button type="button" class="pc-btn" id="player-next" aria-label="Vídeo siguiente">Siguiente ›</button>
+    </div>
+    <div class="player-foot">
+      <label class="pc-auto"><input type="checkbox" id="player-auto" checked> Reproducción continua</label>
+      <a class="player-link" id="player-link" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
+    </div>
+    <p class="pc-up" id="player-up"></p>
   </div>
 </div>
 
@@ -418,19 +436,76 @@ body.no-scroll { overflow: hidden; }
   // Reproductor
   var player = document.getElementById('player'), box = document.getElementById('player-box'), frame = document.getElementById('player-frame');
   var titleEl = document.getElementById('player-title'), linkEl = document.getElementById('player-link'), lastFocus = null;
+  var prevBtn = document.getElementById('player-prev'), nextBtn = document.getElementById('player-next');
+  var posEl = document.getElementById('player-pos'), upEl = document.getElementById('player-up'), autoEl = document.getElementById('player-auto');
+  var queue = [], idx = 0, yt = null, ytReady = false;
+  try { if (localStorage.getItem('voces-auto') === '0') autoEl.checked = false; } catch (err) {}
+  autoEl.addEventListener('change', function () { try { localStorage.setItem('voces-auto', autoEl.checked ? '1' : '0'); } catch (err) {} });
+
+  // API de YouTube: permite saber cuándo termina un vídeo para pasar al siguiente
+  window.onYouTubeIframeAPIReady = function () { ytReady = true; };
+  var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; tag.async = true;
+  document.head.appendChild(tag);
+
+  function item(a) {
+    return { id: a.getAttribute('data-id'), title: a.getAttribute('data-title'), href: a.href, vertical: a.hasAttribute('data-vertical') };
+  }
+  function update() {
+    var it = queue[idx];
+    titleEl.textContent = it.title;
+    linkEl.href = it.href;
+    box.classList.toggle('vertical', it.vertical);
+    posEl.textContent = (idx + 1) + ' / ' + queue.length;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === queue.length - 1;
+    upEl.textContent = queue[idx + 1] ? 'A continuación: ' + queue[idx + 1].title : 'Es el último de esta lista.';
+  }
+  function play() {
+    update();
+    var id = queue[idx].id;
+    if (yt && yt.loadVideoById) { yt.loadVideoById(id); return; }
+    if (ytReady && window.YT && YT.Player) {
+      frame.innerHTML = '<div id="yt-slot"></div>';
+      yt = new YT.Player('yt-slot', {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: id,
+        playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+        events: {
+          onStateChange: function (e) { if (e.data === 0 && autoEl.checked) go(1); },
+          onError: function () { if (autoEl.checked) setTimeout(function () { go(1); }, 1500); }
+        }
+      });
+      return;
+    }
+    // Si la API no cargó, YouTube reproduce la lista seguida por su cuenta
+    var rest = queue.slice(idx + 1).map(function (q) { return q.id; }).join(',');
+    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (rest && autoEl.checked ? '&playlist=' + rest : '') + '" title="' + esc(queue[idx].title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  }
+  function go(step) {
+    var n = idx + step;
+    if (n < 0 || n >= queue.length) return;
+    idx = n; play();
+  }
+  prevBtn.addEventListener('click', function () { go(-1); });
+  nextBtn.addEventListener('click', function () { go(1); });
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-id]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    var id = a.getAttribute('data-id');
-    titleEl.textContent = a.getAttribute('data-title');
-    linkEl.href = a.href;
-    box.classList.toggle('vertical', a.hasAttribute('data-vertical'));
-    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1" title="' + esc(a.getAttribute('data-title')) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    // La lista es lo que se ve en ese momento: la fila o la cuadrícula filtrada donde está el vídeo
+    var list = Array.prototype.slice.call(a.parentElement.querySelectorAll(':scope > a[data-id]'));
+    queue = list.map(item);
+    idx = Math.max(0, list.indexOf(a));
     lastFocus = a; player.hidden = false; document.body.classList.add('no-scroll');
+    play();
     document.getElementById('player-close').focus();
   });
-  function close() { frame.innerHTML = ''; player.hidden = true; document.body.classList.remove('no-scroll'); if (lastFocus) lastFocus.focus(); }
+  function close() {
+    if (yt && yt.destroy) { try { yt.destroy(); } catch (err) {} }
+    yt = null; frame.innerHTML = ''; player.hidden = true; document.body.classList.remove('no-scroll');
+    if (lastFocus) lastFocus.focus();
+  }
   document.getElementById('player-close').addEventListener('click', close);
   player.addEventListener('click', function (e) { if (e.target === player) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !player.hidden) close(); });

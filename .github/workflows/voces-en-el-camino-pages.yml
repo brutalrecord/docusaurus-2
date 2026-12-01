@@ -1,4 +1,4 @@
-name: Publicar Voces en el Camino y Luz en el Camino en GitHub Pages
+name: Publicar Voces en el Camino, Luz en el Camino y Voz con Propósitos en GitHub Pages
 
 on:
   push:
@@ -6,10 +6,11 @@ on:
     paths:
       - "voces-en-el-camino/**"
       - "luz-en-el-camino/**"
+      - "voz-con-propositos/**"
       - ".github/workflows/voces-en-el-camino-pages.yml"
       - "scripts/actualizar-catalogo.py"
   schedule:
-    # Todos los días a las 6:17 UTC: trae los videos nuevos del canal
+    # Todos los días a las 6:17 UTC: trae los videos nuevos de los canales
     - cron: "17 6 * * *"
   workflow_dispatch:
 
@@ -37,11 +38,12 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python3 scripts/actualizar-catalogo.py
-      - name: Juntar las dos webs
+      - name: Juntar las webs
         run: |
           mkdir _site
           cp -r voces-en-el-camino/. _site/
           cp -r luz-en-el-camino _site/luz-en-el-camino
+          cp -r voz-con-propositos _site/voz-con-propositos
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

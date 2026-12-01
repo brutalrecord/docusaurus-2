@@ -567,7 +567,7 @@ body.no-scroll { overflow: hidden; }
 </div>
 
 <script>
-(function () {
+function app(CATALOGO) {
   // ---- Contenido: para añadir un video, copia una línea y cambia el código de YouTube ----
   // [código, título, categoría, tema, programa]
   var CATS = [
@@ -624,6 +624,19 @@ body.no-scroll { overflow: hidden; }
   ];
   // ---------------------------------------------------------------------------------------
 
+  // Miniaturas guardadas en img/ para la lista de arriba; el resto se cargan de YouTube
+  var LOCAL = {}; VIDEOS.concat(SHORTS).forEach(function (v) { LOCAL[v[0]] = 1; });
+  if (CATALOGO && CATALOGO.videos && CATALOGO.videos.length) { VIDEOS = CATALOGO.videos; SHORTS = CATALOGO.shorts || []; }
+  // Los temas de cada categoría salen del contenido que hay
+  CATS.forEach(function (c) {
+    var seen = {}; c.subs = [];
+    VIDEOS.concat(SHORTS).forEach(function (v) { if (v[2] === c.id && !seen[v[3]]) { seen[v[3]] = 1; c.subs.push(v[3]); } });
+  });
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  function fecha(d) { var p = String(d).split('-'); return p.length === 3 ? (+p[2]) + ' ' + MESES[+p[1] - 1] + ' ' + p[0] : ''; }
+  function thumbV(id) { return LOCAL[id] ? 'img/' + id + '.jpg' : 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'; }
+  function thumbS(id) { return LOCAL[id] ? 'img/s_' + id + '.jpg' : 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+
   var $ = function (id) { return document.getElementById(id); };
   var catName = {}; CATS.forEach(function (c) { catName[c.id] = c.name; });
   var progName = {}; PROGRAMAS.forEach(function (p) { progName[p.id] = p.name; });
@@ -635,14 +648,14 @@ body.no-scroll { overflow: hidden; }
   var MORE = '<button type="button" class="more" data-more="{id}" aria-label="Más opciones" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>';
   function vcard(v) {
     return '<div class="vcard"><a class="vlink" href="' + ytUrl(v[0]) + '" data-id="' + v[0] + '" data-title="' + esc(v[1]) + '">' +
-      '<div class="th"><img src="img/' + v[0] + '.jpg" alt="" loading="lazy"><span class="badge">' + esc(v[3]) + '</span>' +
+      '<div class="th"><img src="' + thumbV(v[0]) + '" alt="" loading="lazy"><span class="badge">' + esc(v[5] || v[3]) + '</span>' +
       '<span class="play"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="rgba(0,0,0,.55)"/><path d="M19 15l15 9-15 9z" fill="#fff"/></svg></span></div>' +
-      '<div class="vt"><h3>' + esc(v[1]) + '</h3><span class="meta">' + esc(catName[v[2]]) + (v[4] ? ' · ' + esc(progName[v[4]]) : '') + '</span></div></a>' +
+      '<div class="vt"><h3>' + esc(v[1]) + '</h3><span class="meta">' + esc(catName[v[2]]) + (v[4] ? ' · ' + esc(progName[v[4]]) : '') + (v[6] ? ' · ' + fecha(v[6]) : '') + '</span></div></a>' +
       MORE.replace('{id}', v[0]) + '</div>';
   }
   function scard(v) {
     return '<div class="scard-w"><a class="scard" href="' + ytUrl(v[0]) + '" data-id="' + v[0] + '" data-vertical="1" data-title="' + esc(v[1]) + '">' +
-      '<img src="img/s_' + v[0] + '.jpg" alt="" loading="lazy"><b>' + esc(v[1]) + '</b></a>' + MORE.replace('{id}', v[0]) + '</div>';
+      '<img src="' + thumbS(v[0]) + '" alt="" loading="lazy"><b>' + esc(v[1]) + '</b></a>' + MORE.replace('{id}', v[0]) + '</div>';
   }
   function card(id) { var r = BY_ID[id]; return r ? (r.short ? scard(r.v) : vcard(r.v)) : ''; }
   function tile(t) {
@@ -817,7 +830,7 @@ body.no-scroll { overflow: hidden; }
   // ---- Notificaciones ----
   var newest = VIDEOS.slice(0, 4);
   $('notif-list').innerHTML = newest.map(function (v) {
-    return '<a class="notif" href="' + ytUrl(v[0]) + '" data-id="' + v[0] + '" data-title="' + esc(v[1]) + '"><img src="img/' + v[0] + '.jpg" alt="" loading="lazy"><span>' + esc(v[1]) + '<small>Nuevo · ' + esc(catName[v[2]]) + '</small></span></a>';
+    return '<a class="notif" href="' + ytUrl(v[0]) + '" data-id="' + v[0] + '" data-title="' + esc(v[1]) + '"><img src="' + thumbV(v[0]) + '" alt="" loading="lazy"><span>' + esc(v[1]) + '<small>Nuevo · ' + esc(catName[v[2]]) + '</small></span></a>';
   }).join('');
   var seen = null; try { seen = localStorage.getItem('luz-visto'); } catch (e) {}
   $('bell-dot').hidden = seen === newest[0][0];
@@ -969,7 +982,9 @@ body.no-scroll { overflow: hidden; }
     else if (!$('notifs').hidden) toggleNotifs(false);
     else if (document.body.classList.contains('side-open')) setSide(false);
   });
-})();
+}
+// Catálogo completo del canal (lo genera scripts/actualizar-catalogo.py). Si no está, se usa la lista de arriba.
+fetch('catalogo.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(app);
 </script>
 </body>
 </html>

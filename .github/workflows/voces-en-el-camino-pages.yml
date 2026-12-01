@@ -7,6 +7,10 @@ on:
       - "voces-en-el-camino/**"
       - "luz-en-el-camino/**"
       - ".github/workflows/voces-en-el-camino-pages.yml"
+      - "scripts/actualizar-catalogo.py"
+  schedule:
+    # Todos los días a las 6:17 UTC: trae los videos nuevos del canal
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Traer el catálogo completo del canal
+        # Si falla (por ejemplo, sin clave), las webs usan su lista incorporada
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 scripts/actualizar-catalogo.py
       - name: Juntar las dos webs
         run: |
           mkdir _site

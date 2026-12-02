@@ -1,7 +1,7 @@
 // App instalable de Voces en el Camino TV.
 // Guarda la página y sus imágenes para que la app abra rápido y sin conexión.
 // Los vídeos siguen viniendo de YouTube, así que necesitan internet.
-var CACHE = 'voces-v2';
+var CACHE = 'voces-v3';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './catalogo.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 

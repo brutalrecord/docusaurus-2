@@ -580,7 +580,6 @@ body.no-scroll { overflow: hidden; }
 <div class="menu" id="card-menu" hidden role="menu">
   <button type="button" role="menuitemcheckbox" data-act="fav"><svg class="i"><use href="#i-heart"/></svg><span>Favoritos</span></button>
   <button type="button" role="menuitemcheckbox" data-act="later"><svg class="i"><use href="#i-clock"/></svg><span>Ver más tarde</span></button>
-  <a role="menuitem" id="menu-yt" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-video"/></svg>Abrir en YouTube</a>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
@@ -595,7 +594,6 @@ body.no-scroll { overflow: hidden; }
     </div>
     <div class="player-foot">
       <label class="pc-auto"><input type="checkbox" id="player-auto" checked> Reproducción continua</label>
-      <a class="player-link" id="player-link" href="#" target="_blank" rel="noopener">Abrir en YouTube ↗</a>
     </div>
     <p class="pc-up" id="player-up"></p>
   </div>
@@ -848,7 +846,6 @@ function app(CATALOGO) {
       menu.querySelector('[data-act="fav"] span').textContent = lib.fav.indexOf(menuId) >= 0 ? 'Quitar de favoritos' : 'Añadir a favoritos';
       menu.querySelector('[data-act="later"]').setAttribute('aria-pressed', lib.later.indexOf(menuId) >= 0);
       menu.querySelector('[data-act="later"] span').textContent = lib.later.indexOf(menuId) >= 0 ? 'Quitar de ver más tarde' : 'Ver más tarde';
-      $('menu-yt').href = ytUrl(menuId);
       menu.hidden = false; menuY = window.scrollY;
       var r = b.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
@@ -938,7 +935,7 @@ function app(CATALOGO) {
 
   // ---- Reproductor ----
   var player = $('player'), box = $('player-box'), frame = $('player-frame');
-  var titleEl = $('player-title'), linkEl = $('player-link'), lastFocus = null;
+  var titleEl = $('player-title'), lastFocus = null;
   var prevBtn = $('player-prev'), nextBtn = $('player-next');
   var posEl = $('player-pos'), upEl = $('player-up'), autoEl = $('player-auto');
   var queue = [], idx = 0, yt = null, ytReady = false;
@@ -953,7 +950,7 @@ function app(CATALOGO) {
   function item(a) { return { id: a.getAttribute('data-id'), title: a.getAttribute('data-title'), href: a.href, vertical: a.hasAttribute('data-vertical') || !!(BY_ID[a.getAttribute('data-id')] || {}).short }; }
   function update() {
     var it = queue[idx];
-    titleEl.textContent = it.title; linkEl.href = it.href;
+    titleEl.textContent = it.title;
     box.classList.toggle('vertical', it.vertical);
     posEl.textContent = (idx + 1) + ' / ' + queue.length;
     prevBtn.disabled = idx === 0; nextBtn.disabled = idx === queue.length - 1;

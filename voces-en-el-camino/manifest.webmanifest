@@ -3,7 +3,7 @@
   "short_name": "Voces TV",
   "description": "Oraciones, historias bíblicas, reflexiones y música para acompañar tu vida de fe.",
   "lang": "es",
-  "id": "./",
+  "id": "/docusaurus-2/voces-en-el-camino",
   "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",

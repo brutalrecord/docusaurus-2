@@ -3,7 +3,7 @@
   "short_name": "Voz con Propósitos",
   "description": "Palabras que fortalecen tu fe, renuevan tu esperanza y te recuerdan que Dios sigue obrando.",
   "lang": "es",
-  "id": "./",
+  "id": "/docusaurus-2/voz-con-propositos",
   "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
